@@ -10,7 +10,7 @@ export function Loader({ onComplete }: LoaderProps) {
   const [visible, setVisible] = useState(true)
 
   useEffect(() => {
-    const steps = [10, 25, 45, 60, 75, 88, 95, 100]
+    const steps = [20, 48, 76, 100]
     let i = 0
     const timer = setInterval(() => {
       if (i < steps.length) {
@@ -20,10 +20,10 @@ export function Loader({ onComplete }: LoaderProps) {
         clearInterval(timer)
         setTimeout(() => {
           setVisible(false)
-          setTimeout(onComplete, 500)
-        }, 400)
+          setTimeout(onComplete, 320)
+        }, 180)
       }
-    }, 200)
+    }, 130)
     return () => clearInterval(timer)
   }, [onComplete])
 

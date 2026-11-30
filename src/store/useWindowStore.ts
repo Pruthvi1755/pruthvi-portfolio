@@ -19,17 +19,29 @@ interface WindowStore {
   activeWindowId: string | null
   zIndexCounter: number
   safariUrl: string
+  safariSection: string | null
   finderProjectId: string
+  resumeTab: 'sde' | 'analyst'
   imageUrl: string | null
   imageTitle: string | null
+  spotlightOpen: boolean
+  snapPreview: 'left' | 'right' | null
   iconPositions: Record<string, { x: number; y: number }>
   openWindow: (type: AppType) => void
   openFinderProject: (projectId: string) => void
+  openResume: (tab: 'sde' | 'analyst') => void
   openSafariWithUrl: (url: string) => void
+  openSafariSection: (section: string) => void
   openImageWithUrl: (url: string, title?: string) => void
   setSafariUrl: (url: string) => void
+  setSafariSection: (section: string | null) => void
   setImageUrl: (url: string | null, title?: string) => void
   setFinderProjectId: (projectId: string) => void
+  setResumeTab: (tab: 'sde' | 'analyst') => void
+  setSpotlightOpen: (open: boolean) => void
+  toggleSpotlight: () => void
+  setSnapPreview: (side: 'left' | 'right' | null) => void
+  snapWindow: (id: string, side: 'left' | 'right') => void
   setIconPosition: (type: AppType, position: { x: number; y: number }) => void
   closeWindow: (id: string) => void
   focusWindow: (id: string) => void
@@ -41,20 +53,41 @@ interface WindowStore {
 }
 
 const APP_DEFAULTS: Record<AppType, { title: string; size: { width: number; height: number } }> = {
-  finder: { title: 'Finder', size: { width: 600, height: 420 } },
-  safari: { title: 'Safari', size: { width: 680, height: 520 } },
-  terminal: { title: 'Terminal', size: { width: 560, height: 400 } },
-  resume: { title: 'Resume.pdf', size: { width: 720, height: 650 } },
-  gallery: { title: 'Photos', size: { width: 880, height: 580 } },
-  contact: { title: 'Contact Me', size: { width: 520, height: 380 } },
-  image: { title: 'Image Viewer', size: { width: 720, height: 600 } },
+  finder: { title: 'Finder — Projects', size: { width: 780, height: 520 } },
+  safari: { title: 'Safari — Pruthvi T S', size: { width: 960, height: 640 } },
+  terminal: { title: 'Terminal — pruthvi@macbook', size: { width: 640, height: 440 } },
+  resume: { title: 'Resume.pdf', size: { width: 760, height: 640 } },
+  gallery: { title: 'Photos', size: { width: 860, height: 580 } },
+  contact: { title: 'Contact Me', size: { width: 560, height: 470 } },
+  image: { title: 'Image Viewer', size: { width: 760, height: 600 } },
 }
 
-function getInitialPosition(index: number): { x: number; y: number } {
-  const offset = index * 30
+function getResponsiveBounds(preferred: { width: number; height: number }, index: number) {
+  const vw = typeof window !== 'undefined' ? window.innerWidth : 1280
+  const vh = typeof window !== 'undefined' ? window.innerHeight : 800
+  const topBarHeight = 48
+  const dockReserve = 86
+
+  if (vw < 768) {
+    return {
+      size: {
+        width: Math.max(300, vw - 16),
+        height: Math.max(320, vh - topBarHeight - dockReserve - 12),
+      },
+      position: { x: 8, y: topBarHeight + 6 },
+    }
+  }
+
+  const width = Math.min(preferred.width, vw - 40)
+  const height = Math.min(preferred.height, vh - topBarHeight - dockReserve - 16)
+  const offset = (index % 5) * 24
+
   return {
-    x: Math.max(60, window.innerWidth / 2 - 300 + offset),
-    y: Math.max(40, window.innerHeight / 2 - 250 + offset),
+    size: { width, height },
+    position: {
+      x: Math.max(20, Math.min(vw / 2 - width / 2 + offset, vw - width - 20)),
+      y: Math.max(topBarHeight + 8, Math.min(vh / 2 - height / 2 + offset, vh - height - dockReserve)),
+    },
   }
 }
 
@@ -64,16 +97,19 @@ export const useWindowStore = create<WindowStore>()(
       windows: [],
       activeWindowId: null,
       zIndexCounter: 10,
-      safariUrl: "pruthvi's_portfolio.com",
-      finderProjectId: 'nike-ecommerce',
+      safariUrl: 'pruthvi-portfolio-kappa.vercel.app',
+      safariSection: null,
+      finderProjectId: 'centio-ai',
+      resumeTab: 'sde',
       imageUrl: null,
       imageTitle: null,
+      spotlightOpen: false,
+      snapPreview: null,
       iconPositions: {},
 
       openWindow: (type: AppType) => {
         const existing = get().windows.find(w => w.type === type)
         if (existing) {
-          // Restore and focus if already open
           set(state => ({
             windows: state.windows.map(w =>
               w.id === existing.id ? { ...w, minimized: false } : w
@@ -88,7 +124,7 @@ export const useWindowStore = create<WindowStore>()(
         const id = `${type}-${Date.now()}`
         const zIndex = get().zIndexCounter + 1
         const defaults = APP_DEFAULTS[type]
-        const position = getInitialPosition(get().windows.length)
+        const { size, position } = getResponsiveBounds(defaults.size, get().windows.length)
 
         set(state => ({
           windows: [
@@ -98,7 +134,7 @@ export const useWindowStore = create<WindowStore>()(
               type,
               title: defaults.title,
               position,
-              size: defaults.size,
+              size,
               zIndex,
               minimized: false,
               maximized: false,
@@ -114,6 +150,11 @@ export const useWindowStore = create<WindowStore>()(
         get().openWindow('finder')
       },
 
+      openResume: (tab: 'sde' | 'analyst') => {
+        set({ resumeTab: tab })
+        get().openWindow('resume')
+      },
+
       openImageWithUrl: (url: string, title = 'Image') => {
         set({ imageUrl: url, imageTitle: title })
         get().openWindow('image')
@@ -124,8 +165,17 @@ export const useWindowStore = create<WindowStore>()(
         get().openWindow('safari')
       },
 
+      openSafariSection: (section: string) => {
+        set({ safariSection: section })
+        get().openWindow('safari')
+      },
+
       setSafariUrl: (url: string) => {
         set({ safariUrl: url })
+      },
+
+      setSafariSection: (section: string | null) => {
+        set({ safariSection: section })
       },
 
       setImageUrl: (url: string | null, title = '') => {
@@ -136,9 +186,44 @@ export const useWindowStore = create<WindowStore>()(
         set({ finderProjectId: projectId })
       },
 
+      setResumeTab: (tab: 'sde' | 'analyst') => {
+        set({ resumeTab: tab })
+      },
+
+      setSpotlightOpen: (open: boolean) => {
+        set({ spotlightOpen: open })
+      },
+
+      toggleSpotlight: () => {
+        set(state => ({ spotlightOpen: !state.spotlightOpen }))
+      },
+
+      setSnapPreview: (side: 'left' | 'right' | null) => {
+        set({ snapPreview: side })
+      },
+
+      snapWindow: (id: string, side: 'left' | 'right') => {
+        const vw = window.innerWidth
+        const vh = window.innerHeight
+        const halfWidth = Math.floor(vw / 2)
+        set(state => ({
+          snapPreview: null,
+          windows: state.windows.map(w =>
+            w.id === id
+              ? {
+                  ...w,
+                  maximized: false,
+                  position: { x: side === 'left' ? 0 : halfWidth, y: 44 },
+                  size: { width: halfWidth, height: vh - 44 },
+                }
+              : w
+          ),
+        }))
+      },
+
       setIconPosition: (type: AppType, position: { x: number; y: number }) => {
         set(state => ({
-          iconPositions: { ...state.iconPositions, [type]: position }
+          iconPositions: { ...state.iconPositions, [type]: position },
         }))
       },
 
@@ -183,16 +268,18 @@ export const useWindowStore = create<WindowStore>()(
       },
 
       maximizeWindow: (id: string) => {
+        const vw = window.innerWidth
+        const vh = window.innerHeight
         set(state => ({
           windows: state.windows.map(w =>
             w.id === id
               ? w.maximized
-                ? { ...w, maximized: false }
+                ? { ...w, maximized: false, ...getResponsiveBounds(APP_DEFAULTS[w.type].size, 0) }
                 : {
                     ...w,
                     maximized: true,
                     position: { x: 0, y: 44 },
-                    size: { width: window.innerWidth, height: window.innerHeight - 44 },
+                    size: { width: vw, height: vh - 44 },
                   }
               : w
           ),
@@ -216,13 +303,9 @@ export const useWindowStore = create<WindowStore>()(
       },
     }),
     {
-      name: 'macos-portfolio-windows',
+      name: 'macos-portfolio-windows-v2',
       partialize: (state) => ({
-        windows: state.windows,
-        zIndexCounter: state.zIndexCounter,
         finderProjectId: state.finderProjectId,
-        imageUrl: state.imageUrl,
-        imageTitle: state.imageTitle,
       }),
     }
   )

@@ -38,6 +38,10 @@ html[data-theme="light"] body {
   border-radius: 3px;
 }
 
+html[data-theme="light"] ::-webkit-scrollbar-thumb {
+  background: rgba(15, 23, 42, 0.22);
+}
+
 .glass {
   background: rgba(40, 40, 42, 0.75);
   backdrop-filter: blur(20px) saturate(180%);
@@ -91,4 +95,13 @@ html[data-theme="light"] body {
 
 .spin-slow {
   animation: spin-slow 3s linear infinite;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
 }

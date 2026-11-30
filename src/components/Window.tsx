@@ -1,6 +1,7 @@
 import { useRef, useCallback, useMemo, type ReactNode } from 'react'
 import { motion } from 'framer-motion'
 import { useWindowStore, type WindowState } from '../store/useWindowStore'
+import { useThemeStore } from '../store/useThemeStore'
 import { useDraggableWindow } from '../hooks/useDraggableWindow'
 import { clamp } from '../utils/helpers'
 
@@ -20,6 +21,8 @@ export function Window({ window: win, children }: WindowProps) {
     iconPositions 
   } = useWindowStore()
   const { onMouseDown, onTouchStart } = useDraggableWindow(win.id, win.position)
+  const resolvedTheme = useThemeStore(s => s.resolvedTheme)
+  const isDark = resolvedTheme === 'dark'
   const resizeState = useRef({ isResizing: false, startX: 0, startY: 0, startW: 0, startH: 0 })
 
   const isActive = activeWindowId === win.id
@@ -121,50 +124,83 @@ export function Window({ window: win, children }: WindowProps) {
         zIndex: win.zIndex,
         pointerEvents: win.minimized ? 'none' : 'auto',
         transformOrigin: 'center center',
-        boxShadow: isActive
-          ? '0 34px 70px rgba(0,0,0,0.62), 0 0 0 1px rgba(255,255,255,0.09)'
-          : '0 22px 54px rgba(0,0,0,0.46), 0 0 0 1px rgba(255,255,255,0.06)',
+        boxShadow: isDark
+          ? isActive
+            ? '0 34px 70px rgba(0,0,0,0.62), 0 0 0 1px rgba(255,255,255,0.1)'
+            : '0 22px 54px rgba(0,0,0,0.46), 0 0 0 1px rgba(255,255,255,0.06)'
+          : isActive
+            ? '0 28px 64px rgba(15,23,42,0.28), 0 0 0 1px rgba(0,0,0,0.08)'
+            : '0 18px 42px rgba(15,23,42,0.16), 0 0 0 1px rgba(0,0,0,0.06)',
       }}
       className="rounded-xl overflow-hidden flex flex-col will-change-transform"
       onMouseDown={() => focusWindow(win.id)}
     >
       {/* Window chrome */}
       <div
-        className={`flex items-center gap-2 px-3 py-2.5 cursor-grab active:cursor-grabbing select-none flex-shrink-0 ${
-          isActive
-            ? 'bg-[#2d2d30]'
-            : 'bg-[#222224]'
+        className={`flex items-center gap-2 px-3 py-2.5 cursor-grab active:cursor-grabbing select-none flex-shrink-0 border-b transition-colors ${
+          isDark
+            ? `${isActive ? 'bg-[#2d2d30]' : 'bg-[#222224]'} border-white/8`
+            : `${isActive ? 'bg-[#f4f4f6]' : 'bg-[#e8e8eb]'} border-black/10`
         }`}
         onMouseDown={onMouseDown}
         onTouchStart={onTouchStart}
+        onDoubleClick={e => {
+          if ((e.target as HTMLElement).closest('[data-no-drag]')) return
+          maximizeWindow(win.id)
+        }}
       >
         {/* Traffic lights */}
-        <div className="flex items-center gap-1.5" data-no-drag>
+        <div className="flex items-center gap-1.5 group/lights" data-no-drag>
           <button
             onClick={() => closeWindow(win.id)}
-            className="w-3 h-3 rounded-full bg-[#FF5F57] hover:brightness-110 transition-all flex items-center justify-center group"
+            className={`w-3 h-3 rounded-full hover:brightness-110 transition-all flex items-center justify-center group ${
+              isActive
+                ? 'bg-[#FF5F57]'
+                : isDark
+                  ? 'bg-white/20 group-hover/lights:bg-[#FF5F57]'
+                  : 'bg-black/15 group-hover/lights:bg-[#FF5F57]'
+            }`}
             title="Close"
+            aria-label={`Close ${win.title}`}
           >
-            <span className="hidden group-hover:block text-[7px] text-[#8b0000] font-bold leading-none">✕</span>
+            <span className="hidden group-hover/lights:block text-[7px] text-[#8b0000] font-bold leading-none">✕</span>
           </button>
           <button
             onClick={(e) => { e.stopPropagation(); minimizeWindow(win.id) }}
-            className="w-3 h-3 rounded-full bg-[#FEBC2E] hover:brightness-110 transition-all flex items-center justify-center group"
+            className={`w-3 h-3 rounded-full hover:brightness-110 transition-all flex items-center justify-center group ${
+              isActive
+                ? 'bg-[#FEBC2E]'
+                : isDark
+                  ? 'bg-white/20 group-hover/lights:bg-[#FEBC2E]'
+                  : 'bg-black/15 group-hover/lights:bg-[#FEBC2E]'
+            }`}
             title="Minimize"
+            aria-label={`Minimize ${win.title}`}
           >
-            <span className="hidden group-hover:block text-[7px] text-[#7a4f00] font-bold leading-none">−</span>
+            <span className="hidden group-hover/lights:block text-[7px] text-[#7a4f00] font-bold leading-none">−</span>
           </button>
           <button
             onClick={() => maximizeWindow(win.id)}
-            className="w-3 h-3 rounded-full bg-[#28C840] hover:brightness-110 transition-all flex items-center justify-center group"
+            className={`w-3 h-3 rounded-full hover:brightness-110 transition-all flex items-center justify-center group ${
+              isActive
+                ? 'bg-[#28C840]'
+                : isDark
+                  ? 'bg-white/20 group-hover/lights:bg-[#28C840]'
+                  : 'bg-black/15 group-hover/lights:bg-[#28C840]'
+            }`}
             title="Maximize"
+            aria-label={`Maximize ${win.title}`}
           >
-            <span className="hidden group-hover:block text-[7px] text-[#003d00] font-bold leading-none">+</span>
+            <span className="hidden group-hover/lights:block text-[7px] text-[#003d00] font-bold leading-none">+</span>
           </button>
         </div>
 
         {/* Title */}
-        <span className="flex-1 text-center text-[13px] font-medium text-[rgba(235,235,245,0.6)] pointer-events-none">
+        <span
+          className={`flex-1 text-center text-[13px] font-medium pointer-events-none truncate ${
+            isDark ? 'text-[rgba(235,235,245,0.72)]' : 'text-slate-700'
+          }`}
+        >
           {win.title}
         </span>
 
@@ -173,7 +209,10 @@ export function Window({ window: win, children }: WindowProps) {
       </div>
 
       {/* Window content */}
-      <div className="flex-1 overflow-hidden" style={{ background: 'rgba(28,28,30,0.95)' }}>
+      <div
+        className="flex-1 overflow-hidden transition-colors"
+        style={{ background: isDark ? 'rgba(28,28,30,0.96)' : 'rgba(255,255,255,0.96)' }}
+      >
         {children}
       </div>
 

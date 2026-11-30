@@ -5,6 +5,8 @@ import { MenuBar } from './components/MenuBar'
 import { Desktop } from './components/Desktop'
 import { Dock } from './components/Dock'
 import { Window } from './components/Window'
+import { Spotlight } from './components/Spotlight'
+import { NotificationBanner } from './components/NotificationBanner'
 import { useWindowStore } from './store/useWindowStore'
 import { useThemeStore } from './store/useThemeStore'
 import type { AppType } from './store/useWindowStore'
@@ -41,7 +43,7 @@ function AppLoadingFallback() {
 
 export default function App() {
   const [loaded, setLoaded] = useState(false)
-  const { windows } = useWindowStore()
+  const { windows, snapPreview } = useWindowStore()
   const { mode, resolvedTheme, setResolvedTheme } = useThemeStore()
 
   useEffect(() => {
@@ -69,6 +71,16 @@ export default function App() {
 
       <MenuBar />
 
+      {snapPreview && (
+        <div
+          className="fixed top-12 bottom-3 z-[9990] rounded-2xl border-2 border-white/35 bg-white/10 backdrop-blur-md pointer-events-none transition-all duration-150"
+          style={{
+            left: snapPreview === 'left' ? 8 : 'calc(50% + 4px)',
+            width: 'calc(50% - 12px)',
+          }}
+        />
+      )}
+
       <AnimatePresence>
         {windows.map(win => (
           <Window key={win.id} window={win}>
@@ -79,6 +91,8 @@ export default function App() {
         ))}
       </AnimatePresence>
 
+      <NotificationBanner />
+      <Spotlight />
       <Dock />
     </div>
   )

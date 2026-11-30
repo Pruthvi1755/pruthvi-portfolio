@@ -1,173 +1,112 @@
-export const aiDataAnalystReadme = `🚀 DataMind — Autonomous AI Data Analyst
+export const PROJECT_READMES: Record<string, string> = {
+  'centio-ai': `# Centio.ai — Smart Expense Tracker & Analytics Platform
 
-An end-to-end AI-powered data analysis system that automatically processes datasets, understands natural language queries, and generates insights with visualizations.
+Production-style personal financial management platform engineered with FastAPI, SQLAlchemy, PostgreSQL/SQLite, and React.
 
-📌 Overview
+Key Engineering Highlights:
+- Secured with JWT access & refresh tokens plus custom PBKDF2 password hashing
+- Versioned database schema migrations managed via Alembic
+- Analytics engine featuring z-score anomaly detection and hand-coded OLS linear-regression forecasting
+- Export engine generating CSV, Excel (OpenPyXL), and PDF (ReportLab) financial reports
+- 48 passing Pytest tests across auth, transactions, budgets, and forecasting
+- Containerized with Docker & Docker Compose
 
-This project transforms raw data into meaningful insights using AI + Data Science + Full Stack Engineering.
+Live Demo: https://centio-ai-expense-tracker.vercel.app/
+Repository: https://github.com/Pruthvi1755/Centio.ai---Expense-Tracker`,
 
-Instead of writing code manually, users can:
+  'meal-loop': `# MealLoop — Full-Stack Surplus Food Marketplace
 
-Upload any dataset
-Ask questions in plain English
-Get accurate insights + graphs instantly
-⚡ Key Features
-🧠 Intelligent Data Processing
-Automatic data cleaning (missing values, duplicates, formatting)
-Smart column detection (numerical, categorical, datetime)
-Outlier detection & handling
-💬 Natural Language Query System
-Ask questions like:
-“Show sales trend over time”
-“Top 5 profitable products”
-“Correlation between profit and discount”
-Converts user queries → executable analysis
-📊 Advanced Visualizations
-Line Charts (trend analysis)
-Bar Charts (comparisons)
-Pie Charts (distribution)
-Heatmaps (correlation)
-Box Plots (outliers)
-📈 Smart Insights Engine
-Trend detection
-Correlation analysis
-Summary insights generation
-Business-level interpretation (not just numbers)
-📄 Report Generation
-Auto-generated PDF reports
-Includes:
-Key insights
-Graphs
-Summary conclusions
-🏗️ Tech Stack
-Frontend
-React (Vite)
-Tailwind CSS
-Chart.js / Recharts
-Backend
-Python (FastAPI / Flask)
-Pandas / NumPy
-Matplotlib / Seaborn
-AI Layer
-Open-source LLM (FREE options):
-Mistral
-LLaMA
-GPT4All
-Other Tools
-PDF Generation (ReportLab)
-Data Processing Pipelines
-📂 Project Structure
-AI_Data_Analyst/
-│
-├── frontend/                # React UI
-├── backend/                # API + AI logic
-│   ├── data_processing/
-│   ├── analysis_engine/
-│   ├── visualization/
-│   └── report_generation/
-│
-├── models/                 # LLM integrations
-├── datasets/               # Sample datasets
-├── outputs/                # Generated graphs & reports
-└── requirements.txt
-⚙️ Installation & Setup
-1️⃣ Clone Repository
-git clone https://github.com/your-username/ai-data-analyst.git
-cd ai-data-analyst
-2️⃣ Backend Setup
-cd backend
-pip install -r requirements.txt
-python app.py
-3️⃣ Frontend Setup
-cd frontend
-npm install
-npm run dev
-▶️ Usage
-Upload a dataset (CSV / Excel)
-Enter a query:
-“Show monthly sales trend”
-“Which region has highest profit?”
-Get:
-Graph
-Insight
-Explanation
-🧪 Example Queries
-“Sales trend over time”
-“Top 10 customers by revenue”
-“Profit vs Discount relationship”
-“Category-wise sales distribution”
-📊 Sample Output
-Cleaned dataset
-Interactive charts
-AI-generated insights
-Downloadable report
-🎯 Why This Project Matters
+Surplus food discovery and reservation marketplace connecting diners in Bengaluru with local bakeries, cafes, and hotel kitchens.
 
-This is not a basic project.
+Key Engineering Highlights:
+- Role-Based Access Control (RBAC) across Diner, Restaurant Partner, and Platform Admin roles
+- Atomic PostgreSQL row-level locking (with_for_update()) preventing concurrent overselling
+- Dynamic pickup code verification and automatic inventory restocking on reservation cancellation
+- 16 automated Pytest tests with Starlette TestClient & HTTPX
+- Containerized with Docker, Compose, Nginx, Render, and Vercel
 
-It demonstrates:
+Live Demo: https://meal-loop-seven.vercel.app/
+Repository: https://github.com/Pruthvi1755/Meal_Loop`,
 
-✅ AI Integration in real applications
-✅ End-to-end Data Pipeline
-✅ Real-world problem solving
-✅ Full Stack + Data Science skills
-🚀 Future Improvements
-Real-time data streaming
-Dashboard persistence
-Multi-dataset comparison
-Voice-based query system
-Fine-tuned domain-specific LLM
-👤 Author
+  'sp-roadmap': `# SP Roadmap — DSA Preparation Platform
 
-Pruthvi T.S
+Cloud-synchronized DSA preparation platform built with React 18, TypeScript, FastAPI, SQLAlchemy 2.0, and Neon PostgreSQL.
 
-Full Stack Developer
-Data Science Practitioner`
+Key Engineering Highlights:
+- 16-table PostgreSQL schema managed via Alembic migrations
+- Clerk RS256 JWKS verification in FastAPI ensuring user-scoped data isolation
+- Interactive roadmap graph (@xyflow/react), progress analytics (Recharts), and Zustand offline cache
+- Conflict-aware synchronization with saving/offline/retry indicators
 
-export const phishGuardReadme = `⚡ PhishGuard — AI Phishing Detection System
+Live Demo: https://sp-roadmap.vercel.app/
+Repository: https://github.com/Pruthvi1755/SP-DSE-Practice-`,
 
-Final-year project: ML-powered URL threat assessment. 90.76% accuracy on 2,488-URL dataset.
+  'datamind-ai': `# DataMind — Autonomous AI Data Analyst
 
-🏗 Architecture
-┌─────────────────────────────────────────────────────┐
-│  FRONTEND  React + Vite  :5173                       │
-│  InputForm → axios POST /predict                    │
-└──────────────────────┬──────────────────────────────┘
-                       │  { "url": "https://..." }
-                       ▼
-┌─────────────────────────────────────────────────────┐
-│  BACKEND  FastAPI  :8000                             │
-│  1. url_validator.py     → structural checks         │
-│  2. feature_extractor.py → 13 numeric features       │
-│  3. model.pkl            → predict_proba()           │
-│  4. _build_explanations  → human-readable reasons    │
-└──────────────────────┬──────────────────────────────┘
-                       │  [[f1, f2, ..., f13]]
-                       ▼
-┌─────────────────────────────────────────────────────┐
-│  ML MODEL  GradientBoostingClassifier + Scaler       │
-│  Accuracy: 90.76% · ROC-AUC: 0.96+                  │
-│  Returns: [P(legit), P(phishing)]                    │
-└─────────────────────────────────────────────────────┘
+Full-stack data analysis platform allowing users to upload CSV/XLSX datasets, ask natural-language questions, and export PDF reports.
 
-🧩 Features Extracted
-- url_length: Total character count of URL
-- valid_url: Structural validity (has scheme + host)
-- at_symbol: Presence of @ (domain-spoofing trick)
-- sensitive_words_count: Count of keywords like login, verify, secure
-- path_length: Length of URL path component
-- isHttps: 1 if HTTPS, 0 if HTTP
-- nb_dots, nb_hyphens, nb_and, nb_or, nb_underscore
-- nb_www, nb_com
+Key Engineering Highlights:
+- Automated ingestion, missing-value cleaning, and fuzzy column detection
+- Query intent classification across 7 analytical workflows (aggregation, trend, correlation, prediction, anomaly, distribution, comparison)
+- Interactive Plotly charts + ReportLab PDF report generation
 
-📊 Model Performance
-- Dataset: 2,488 URLs (1,313 legitimate, 1,175 phishing)
-- Algorithm: GradientBoostingClassifier (200 estimators, depth=5, lr=0.1)
-- Accuracy: 90.76%
-- Precision (Phishing): 93%
-- Recall (Phishing): 87%
-- 5-fold CV: 0.912 ± 0.015
+Live Demo: https://automated-ai-data-analyst-three.vercel.app/
+Repository: https://github.com/Pruthvi1755/Automated-AI-Data-Analyst`,
 
-👤 Author
-Pruthvi T.S
-AI/ML Developer`
+  'phish-guard': `# PhishGuard — AI Phishing Detection System
+
+ML-powered URL threat assessment system pairing a FastAPI inference service with a React UI and Chrome extension.
+
+Key Engineering Highlights:
+- GradientBoostingClassifier trained on 2,488 URLs (90.76% accuracy, 0.96+ ROC-AUC, 5-fold CV 0.912)
+- Extracts 13 structural and lexical URL features with human-readable risk explanations
+- Chrome extension intercepts and warns before navigating to suspicious links
+
+Live Demo: https://phishing-detector-two-nu.vercel.app/
+Repository: https://github.com/Pruthvi1755/phishing_detector`,
+
+  'supply-chain-dashboard': `# Supply Chain Risk & Performance Decision Dashboard
+
+SQL + Python + Power BI operational risk analytics solution built on the 180,519-row DataCo SMART Supply Chain dataset.
+
+Key Outcomes:
+- Validated 180,519 order lines in MySQL and engineered delay/loss features with Pandas and NumPy
+- Built a weighted 4-factor risk score ranking 23 regions and 4 shipping modes
+- Created a 7-page Power BI DAX dashboard surfacing 54.83% late-delivery rate and $20.13M revenue exposure
+
+Repository: https://github.com/Pruthvi1755/Supply-Chain-Risk-Performance-Decision-Dashboard`,
+
+  'customer-trends-analysis': `# Customer Shopping Behavior Analysis
+
+End-to-end analytics pipeline using Python, PostgreSQL, and Power BI across 3,900 customer transactions.
+
+Key Outcomes:
+- Imputed 37 missing review ratings with category medians and engineered age-group & frequency features in Pandas
+- Answered 10 business questions in PostgreSQL using CTEs, subqueries, CASE segmentation, and window functions
+- Built an interactive Power BI dashboard with DAX measures and demographic/subscription slicers
+
+Repository: https://github.com/Pruthvi1755/customer-trends-data-analysis-SQL-Python-PowerBI`,
+
+  'project-management-app': `# Project Management Application
+
+Multi-workspace project and task management web app built with Express 5, Prisma, Neon PostgreSQL, Clerk, Inngest, and React 19.
+
+Key Engineering Highlights:
+- Prisma schema modeling Workspaces, WorkspaceMembers, Projects, Tasks, and Comments
+- Clerk authentication middleware + Inngest background workflow orchestration
+- Redux Toolkit state management and Recharts reporting in React 19
+
+Repository: https://github.com/Pruthvi1755/Project_managment`,
+
+  'portfolio-desktop': `# macOS-Inspired Developer Portfolio
+
+Interactive developer portfolio built with React 18, TypeScript, Vite, Tailwind CSS, Zustand, and Framer Motion.
+
+Key Features:
+- Windowed macOS desktop experience with Finder, Safari, Terminal, Resume, Photos, and Contact apps
+- Dynamic GitHub REST API repository feed with configurable exclusions, caching, and rate-limit fallback
+- Responsive layout across desktop, tablet, and mobile viewports
+
+Live Demo: https://pruthvi-portfolio-kappa.vercel.app/
+Repository: https://github.com/Pruthvi1755/pruthvi-portfolio`,
+}
